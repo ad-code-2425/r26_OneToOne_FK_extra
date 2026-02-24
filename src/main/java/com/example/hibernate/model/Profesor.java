@@ -1,12 +1,15 @@
 package com.example.hibernate.model;
-// Generated 24 feb 2026, 16:41:25 by Hibernate Tools 6.6.0.Final
+// Generated 24 feb 2026, 17:19:14 by Hibernate Tools 6.6.0.Final
 
+
+import static jakarta.persistence.GenerationType.IDENTITY;
+
+import java.util.Set;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
-import static jakarta.persistence.GenerationType.IDENTITY;
 import jakarta.persistence.Id;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
@@ -16,7 +19,7 @@ import jakarta.persistence.Table;
  */
 @Entity
 @Table(name="profesor"
-    ,catalog="instituto_121_pkiguales"
+    ,catalog="instituto_121_fk_extra"
 )
 public class Profesor  implements java.io.Serializable {
 
@@ -26,7 +29,7 @@ public class Profesor  implements java.io.Serializable {
      private String ape1;
      private String ape2;
      private String tipoFuncionario;
-     private ContactInfo contactinfo;
+     private ContactInfo contactinfo = new ContactInfo();
 
     public Profesor() {
     }
@@ -37,7 +40,9 @@ public class Profesor  implements java.io.Serializable {
         this.ape1 = ape1;
         this.ape2 = ape2;
     }
-    public Profesor(String nombre, String ape1, String ape2, String tipoFuncionario, ContactInfo contactinfo) {
+
+    public Profesor(String nombre, String ape1, String ape2, String tipoFuncionario, 
+                ContactInfo contactinfo) {
        this.nombre = nombre;
        this.ape1 = ape1;
        this.ape2 = ape2;
@@ -93,16 +98,16 @@ public class Profesor  implements java.io.Serializable {
         return this.tipoFuncionario;
     }
     
-    @Override
+    public void setTipoFuncionario(String tipoFuncionario) {
+        this.tipoFuncionario = tipoFuncionario;
+    }
+
+@Override
     public String toString() {
         return "Profesor [id=" + id + ", nombre=" + nombre + ", ape1=" + ape1 + ", ape2=" + ape2 + ", tipoFuncionario="
                 + tipoFuncionario + "]";
     }
 
-
-    public void setTipoFuncionario(String tipoFuncionario) {
-        this.tipoFuncionario = tipoFuncionario;
-    }
 
 @OneToOne(fetch=FetchType.LAZY, mappedBy="profesor")
     public ContactInfo getContactinfo() {

@@ -1,7 +1,7 @@
-CREATE DATABASE IF NOT EXISTS instituto_121_PKiguales;
+CREATE DATABASE IF NOT EXISTS instituto_121_FK_extra;
 
--- Switch to the 'instituto_121_PKiguales' database
-USE instituto_121_PKiguales;
+-- Switch to the 'instituto_121_FK_extra' database
+USE instituto_121_FK_extra;
 
 -- Create 'profesor' table if it does not exist
 CREATE TABLE IF NOT EXISTS profesor (
@@ -15,10 +15,12 @@ CREATE TABLE IF NOT EXISTS profesor (
 
 
 CREATE TABLE contactInfo (
+    id INT NOT NULL AUTO_INCREMENT,
     profesorId INT NOT NULL,
     email VARCHAR(255) NOT NULL,
     tlf_movil VARCHAR(15),
-    PRIMARY KEY (profesorId),
+    PRIMARY KEY (id),
+    UNIQUE KEY uk_profesorId (profesorId),
     CONSTRAINT fk_contact_profesor
         FOREIGN KEY (profesorId)
         REFERENCES profesor(Id)
@@ -26,8 +28,8 @@ CREATE TABLE contactInfo (
         ON UPDATE CASCADE
 ) ENGINE=InnoDB;
 
--- Switch to the 'instituto_121_PKiguales' database
-USE instituto_121_PKiguales;
+-- Switch to the 'instituto_121_FK_extra' database
+USE instituto_121_FK_extra;
 
 -- Insert data into 'profesor' table if it is empty
 INSERT INTO profesor (nombre, ape1, ape2, tipoFuncionario)
@@ -58,14 +60,19 @@ FROM (
 ) AS temp
 WHERE NOT EXISTS (SELECT 1 FROM profesor);
 
--- Insert data into 'contactInfo' table if it is empty
+-- Insert one contact per profesor (only if they don't already have one)
 INSERT INTO contactInfo (profesorId, email, tlf_movil)
-SELECT p.Id,
-       CONCAT(
-           LOWER(REPLACE(p.nombre, ' ', '')), '.',
-           LOWER(REPLACE(p.ape1, ' ', '')),
-           '@instituto.com'
-       ) AS email,
-       CONCAT('600', LPAD(p.Id, 6, '0')) AS tlf_movil
+SELECT 
+    p.Id,
+    CONCAT(
+        LOWER(REPLACE(p.nombre, ' ', '')), '.',
+        LOWER(REPLACE(p.ape1, ' ', '')),
+        '@instituto.com'
+    ) AS email,
+    CONCAT('600', LPAD(p.Id, 6, '0')) AS tlf_movil
 FROM profesor p
-WHERE NOT EXISTS (SELECT 1 FROM contactInfo);
+WHERE NOT EXISTS (
+    SELECT 1 
+    FROM contactInfo c 
+    WHERE c.profesorId = p.Id
+);
